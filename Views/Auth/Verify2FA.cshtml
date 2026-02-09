@@ -1,0 +1,89 @@
+@{
+    ViewData["Title"] = "Two-Factor Verification - Ace Job Agency";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-shield-alt"></i> Two-Factor Verification
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-mobile-alt"></i> Open your authenticator app and enter the 6-digit code.
+                </div>
+
+                <form method="post" asp-action="Verify2FA" asp-controller="Auth" id="verify2FAForm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="email" value="@ViewBag.Email" />
+
+                    <div class="mb-3">
+                        <label for="code" class="form-label">Verification Code</label>
+                        <input type="text" 
+                               id="code" 
+                               name="code" 
+                               class="form-control form-control-lg text-center" 
+                               placeholder="000000" 
+                               maxlength="6" 
+                               pattern="[0-9]{6}"
+                               autocomplete="off"
+                               autofocus
+                               required />
+                        <div class="form-text">Enter the 6-digit code from your authenticator app</div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-check"></i> Verify
+                        </button>
+                        <a href="@Url.Action("Login", "Auth")" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Login
+                        </a>
+                    </div>
+                </form>
+
+                <hr />
+
+                <div class="text-center">
+                    <p class="text-muted small mb-0">
+                        <i class="fas fa-info-circle"></i> Codes expire every 30 seconds
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const codeInput = document.getElementById('code');
+            
+            // Auto-format as user types
+            codeInput.addEventListener('input', function (e) {
+                // Remove non-digits
+                this.value = this.value.replace(/\D/g, '');
+                
+                // Limit to 6 digits
+                if (this.value.length > 6) {
+                    this.value = this.value.slice(0, 6);
+                }
+            });
+
+            // Auto-submit when 6 digits entered
+            codeInput.addEventListener('input', function () {
+                if (this.value.length === 6) {
+                    // Validate it's all numbers
+                    if (/^\d{6}$/.test(this.value)) {
+                        // Auto-submit after a short delay
+                        setTimeout(() => {
+                            document.getElementById('verify2FAForm').submit();
+                        }, 300);
+                    }
+                }
+            });
+        });
+    </script>
+}

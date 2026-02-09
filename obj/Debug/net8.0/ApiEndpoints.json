@@ -1,0 +1,22 @@
+[
+  {
+    "ContainingType": "Assignment1.Controllers.DiagnosticsController",
+    "Method": "GetEmailConfiguration",
+    "RelativePath": "api/Diagnostics/email-config",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Assignment1.Controllers.DiagnosticsController",
+    "Method": "TestEmailConfiguration",
+    "RelativePath": "api/Diagnostics/test-email",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  }
+]

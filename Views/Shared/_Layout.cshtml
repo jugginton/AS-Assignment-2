@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Ace Job Agency</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/password-strength.css" asp-append-version="true" />
+    <style>
+        :root {
+            --primary-color: #1e3c72;
+            --secondary-color: #2a5298;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            padding: 0.75rem 0 !important;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Brand/Logo Styling */
+        .navbar-brand {
+            font-size: 1.4rem !important;
+            font-weight: 700 !important;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: white !important;
+            margin-right: 2rem;
+        }
+
+        .navbar-brand i {
+            font-size: 1.5rem;
+        }
+
+        /* Nav Items Styling - HORIZONTAL BY DEFAULT */
+        .navbar-nav {
+            display: flex !important;
+            flex-direction: row !important;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .navbar-nav .nav-item {
+            display: flex;
+            align-items: center;
+        }
+
+        .navbar-nav .nav-link {
+            font-weight: 500;
+            padding: 0.5rem 1rem !important;
+            margin: 0 0.25rem;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            color: rgba(255, 255, 255, 0.9) !important;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+
+        .navbar-nav .nav-link i {
+            font-size: 1.1rem;
+        }
+
+        .navbar-nav .nav-link:hover {
+            color: white !important;
+            background-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        /* Remove animated underline on hover */
+        .navbar-nav .nav-link::after {
+            display: none;
+        }
+
+        /* Force navbar collapse to always show on desktop */
+        .navbar-collapse {
+            display: flex !important;
+            flex-basis: auto;
+        }
+
+        .navbar-collapse.collapse {
+            display: flex !important;
+        }
+
+        .navbar-collapse.collapse.show {
+            display: flex !important;
+        }
+
+        /* Logout Button Styling */
+        .logout-form {
+            display: inline-block;
+        }
+
+        .logout-btn {
+            color: white !important;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .logout-btn:hover {
+            background-color: #dc3545;
+            border-color: #dc3545;
+            box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .logout-btn:active {
+            transform: translateY(0);
+        }
+
+        .container-main {
+            min-height: calc(100vh - 120px);
+            padding: 2rem 0;
+        }
+
+        .card {
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+
+        .alert {
+            border-radius: 8px;
+        }
+
+        .form-control:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 0.2rem rgba(42, 82, 152, 0.25);
+        }
+
+        .password-strength {
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .password-strength.weak {
+            color: var(--danger-color);
+        }
+
+        .password-strength.fair {
+            color: var(--warning-color);
+        }
+
+        .password-strength.strong {
+            color: var(--success-color);
+        }
+
+        footer {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+
+        .error-message {
+            color: var(--danger-color);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: var(--primary-color);
+        }
+
+        /* Mobile navbar improvements */
+        .navbar-toggler {
+            display: none !important;
+            border: 1px solid rgba(255, 255, 255, 0.5) !important;
+            padding: 0.35rem 0.75rem !important;
+        }
+
+        .navbar-toggler:focus {
+            box-shadow: 0 0 0 0.25rem rgba(255, 255, 255, 0.25) !important;
+        }
+
+        /* Responsive Design for Mobile */
+        @@media (max-width: 991px) {
+            .navbar-brand {
+                margin-right: auto;
+            }
+
+            .navbar-collapse {
+                display: flex !important;
+            }
+
+            .navbar-nav {
+                flex-direction: column !important;
+                padding-top: 1rem;
+                gap: 0 !important;
+                width: 100%;
+            }
+
+            .navbar-nav .nav-item {
+                width: 100%;
+            }
+
+            .navbar-nav .nav-link {
+                padding: 0.75rem 1rem !important;
+                margin: 0.25rem 0 !important;
+                border-radius: 4px;
+            }
+
+            .navbar-nav .logout-form {
+                width: 100%;
+            }
+
+            .navbar-nav .logout-btn {
+                width: 100%;
+                justify-content: center;
+                margin-top: 0.5rem;
+                padding: 0.75rem 1rem !important;
+            }
+        }
+    </style>
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-lg">
+            <a class="navbar-brand" href="@(User.Identity?.IsAuthenticated == true ? Url.Action("Home", "Dashboard") : Url.Action("Login", "Auth"))">
+                <i class="fas fa-briefcase"></i>
+                <span>Ace Job Agency</span>
+            </a>
+            <div class="navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    @{
+                        var hasSession = Context.Request.Cookies.TryGetValue("SessionToken", out var sessionToken) && !string.IsNullOrEmpty(sessionToken);
+                    }
+                    
+                    @if (User.Identity?.IsAuthenticated == true || hasSession)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" href="@Url.Action("Home", "Dashboard")">
+                                <i class="fas fa-th-large"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="@Url.Action("Profile", "Dashboard")">
+                                <i class="fas fa-user-circle"></i> Profile
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="@Url.Action("ActiveSessions", "Dashboard")">
+                                <i class="fas fa-laptop"></i> Sessions
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="@Url.Action("AuditLog", "Dashboard")">
+                                <i class="fas fa-history"></i> Audit Log
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <form class="logout-form" method="post" action="@Url.Action("Logout", "Auth")">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="logout-btn">
+                                    <i class="fas fa-sign-out-alt"></i> Logout
+                                </button>
+                            </form>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" href="@Url.Action("Login", "Auth")">
+                                <i class="fas fa-sign-in-alt"></i> Login
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="@Url.Action("Register", "Auth")">
+                                <i class="fas fa-user-plus"></i> Register
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-main">
+        <div class="container-lg">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @RenderBody()
+        </div>
+    </div>
+
+    <footer>
+        <div class="container-lg">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Ace Job Agency</h5>
+                    <p>Membership Service Portal - Secure Member Portal</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p>&copy; 2024 Ace Job Agency. All rights reserved.</p>
+                    <p>
+                        <a href="#" class="text-light text-decoration-none">Privacy Policy</a> |
+                        <a href="#" class="text-light text-decoration-none">Terms of Service</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

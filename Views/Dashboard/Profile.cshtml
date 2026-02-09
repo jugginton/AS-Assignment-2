@@ -1,0 +1,356 @@
+@{
+    ViewData["Title"] = "Profile - Ace Job Agency";
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-user-edit"></i> User Profile
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    Your profile information is encrypted and securely stored.
+                </div>
+
+                @if (TempData["SuccessMessage"] != null)
+                {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                 </div>
+               }
+
+                @if (TempData["ErrorMessage"] != null)
+                  {
+                   <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                   <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
+                      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                <!-- PROFILE INFORMATION FORM -->
+                   <form asp-action="UpdateProfile" asp-controller="Dashboard" method="post" id="profileInfoForm">
+                        @Html.AntiForgeryToken()
+
+                   <h6 class="mb-3">
+                   <i class="fas fa-id-card"></i> Personal Information
+                     </h6>
+
+                       <div class="row">
+                 <div class="col-md-6">
+                            <div class="mb-3">
+                       <label class="form-label">First Name</label>
+                       <input type="text" class="form-control" value="@ViewBag.FirstName" readonly />
+                       <small class="text-muted">Contact support to change</small>
+                            </div>
+                      </div>
+                    <div class="col-md-6">
+                     <div class="mb-3">
+                            <label class="form-label">Last Name</label>
+                                <input type="text" class="form-control" value="@ViewBag.LastName" readonly />
+                             <small class="text-muted">Contact support to change</small>
+                         </div>
+                             </div>
+                          </div>
+
+                           <div class="row">
+                           <div class="col-md-6">
+                             <div class="mb-3">
+                             <label class="form-label">Email</label>
+                               <input type="email" class="form-control" value="@ViewBag.Email" readonly />
+                                <small class="text-muted">Contact support to change</small>
+                                 </div>
+                               </div>
+                                <div class="col-md-6">
+                               <div class="mb-3">
+                            <label class="form-label">Gender</label>
+                             <input type="text" class="form-control" value="@ViewBag.Gender" readonly />
+                                <small class="text-muted">Contact support to change</small>
+                          </div>
+                     </div>
+                              </div>
+
+                 <div class="row">
+                           <div class="col-md-6">
+                            <div class="mb-3">
+                           <label class="form-label">Date of Birth</label>
+                              <input type="date" class="form-control" value="@ViewBag.DateOfBirth" readonly />
+                            <small class="text-muted">Contact support to change</small>
+                              </div>
+                               </div>
+                              <div class="col-md-6">
+                               <div class="mb-3">
+                       <label class="form-label">NRIC (Decrypted)</label>
+                    <input type="text" class="form-control" value="@ViewBag.NRIC" readonly />
+                    <small class="text-muted">Contact support to change</small>
+                        </div>
+                      </div>
+                            </div>
+
+                     <div class="mb-3">
+                        <label class="form-label">Who am I (Bio)</label>
+                           <textarea name="whoAmI" class="form-control" rows="3" placeholder="Tell us about yourself...">@ViewBag.WhoAmI</textarea>
+                         <small class="text-muted">You can update your bio here</small>
+                        </div>
+
+                         <div class="d-flex gap-2 mb-4">
+                    <button type="submit" class="btn btn-primary">
+                     <i class="fas fa-save"></i> Update Bio
+                     </button>
+                         </div>
+                     </form>
+
+                <hr />
+
+                <h6 class="mb-3">
+                    <i class="fas fa-file-alt"></i> Resume Management
+                </h6>
+
+                @if (ViewBag.HasResume)
+                {
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle"></i> You have a resume uploaded.
+                    </div>
+
+                    <div class="d-flex gap-2 mb-3">
+                        <a href="@Url.Action("ViewResume", "Dashboard")" class="btn btn-outline-primary" target="_blank">
+                            <i class="fas fa-eye"></i> View Resume
+                        </a>
+                        <button type="button" class="btn btn-outline-danger" onclick="if(confirm('Are you sure you want to delete your resume?')) { document.getElementById('deleteResumeForm').submit(); }">
+                            <i class="fas fa-trash"></i> Delete Resume
+                        </button>
+                    </div>
+
+                    <form id="deleteResumeForm" method="post" asp-action="DeleteResume" asp-controller="Dashboard">
+       @Html.AntiForgeryToken()
+           </form>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i> You haven't uploaded a resume yet.
+                    </div>
+                    <p class="text-muted small">Upload a resume during registration or contact support to add one.</p>
+                }
+
+                <hr />
+
+                <!-- PASSWORD CHANGE FORM -->
+      <h6 class="mb-3">
+              <i class="fas fa-lock"></i> Change Password
+         </h6>
+
+     <form asp-action="ChangePassword" asp-controller="Dashboard" method="post" id="passwordForm">
+         @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+    <label for="currentPassword" class="form-label">Current Password</label>
+     <input type="password" id="currentPassword" name="currentPassword" class="form-control" placeholder="Enter current password" required />
+     </div>
+
+     <div class="row">
+            <div class="col-md-6">
+       <div class="mb-3">
+      <label for="newPassword" class="form-label">New Password</label>
+  <input type="password" id="newPassword" name="newPassword" class="form-control" 
+          placeholder="Enter new password" required />
+             <div id="passwordStrength" class="password-strength"></div>
+     </div>
+     </div>
+ <div class="col-md-6">
+            <div class="mb-3">
+      <label for="confirmPassword" class="form-label">Confirm Password</label>
+      <input type="password" id="confirmPassword" name="confirmPassword" class="form-control" 
+       placeholder="Confirm new password" required />
+           </div>
+      </div>
+          </div>
+
+     <div class="alert alert-info">
+              <strong>Password Requirements:</strong>
+   <ul class="mb-0">
+            <li>Minimum 12 characters</li>
+      <li>At least one uppercase letter</li>
+ <li>At least one lowercase letter</li>
+      <li>At least one number</li>
+         <li>At least one special character</li>
+    </ul>
+           </div>
+
+      <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-warning">
+              <i class="fas fa-key"></i> Change Password
+             </button>
+        <a href="@Url.Action("Home", "Dashboard")" class="btn btn-secondary">
+  <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+         </div>
+           </form>
+     </div>
+            </div>
+        </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-shield-alt"></i> Security Settings
+                </h5>
+            </div>
+            <div class="card-body">
+                <h6 class="mb-3">Two-Factor Authentication</h6>
+                <p class="text-muted small">Enhance security with 2FA</p>
+                
+                @if (ViewBag.TwoFactorEnabled)
+                {
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle"></i> Two-Factor Authentication is <strong>enabled</strong>
+                    </div>
+                    <form method="post" asp-action="Disable2FA" asp-controller="Dashboard">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-sm btn-outline-danger w-100 mb-3" onclick="return confirm('Are you sure you want to disable 2FA?')">
+                            <i class="fas fa-times"></i> Disable 2FA
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i> Two-Factor Authentication is <strong>not enabled</strong>
+                    </div>
+                    <a href="@Url.Action("Setup2FA", "Dashboard")" class="btn btn-sm btn-outline-primary w-100 mb-3">
+                        <i class="fas fa-shield-alt"></i> Enable 2FA
+                    </a>
+                }
+
+                <hr />
+
+                <h6 class="mb-3">Active Sessions</h6>
+                <p class="text-muted small">Manage your active sessions across devices</p>
+                <button class="btn btn-sm btn-outline-danger w-100 mb-3">
+                    Logout All Other Sessions
+                </button>
+
+                <hr />
+
+                <h6 class="mb-3">Password History</h6>
+                <p class="text-muted small">Your password cannot be changed more than once per 24 hours</p>
+
+                <hr />
+
+                <h6 class="mb-3">Recent Activity</h6>
+                <a href="@Url.Action("AuditLog", "Dashboard")" class="btn btn-sm btn-outline-secondary w-100">
+                    View Audit Log
+                </a>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header bg-danger text-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-trash"></i> Danger Zone
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small mb-3">Irreversible actions</p>
+                <button class="btn btn-sm btn-outline-danger w-100">
+                    Delete Account
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/password-validation.js"></script>
+    
+    <script>
+        $(document).ready(function () {
+            // Password strength checking
+            $('#newPassword').on('input', function () {
+       checkPasswordStrength($(this).val());
+        });
+
+            // Password form validation
+    $('#passwordForm').on('submit', function (e) {
+                const currentPassword = $('#currentPassword').val();
+  const newPassword = $('#newPassword').val();
+                const confirmPassword = $('#confirmPassword').val();
+
+     // Validate passwords are filled
+                if (!currentPassword || !newPassword || !confirmPassword) {
+  e.preventDefault();
+  alert('Please fill in all password fields');
+           return false;
+                }
+
+        // Validate passwords match
+     if (newPassword !== confirmPassword) {
+     e.preventDefault();
+   alert('New passwords do not match');
+  return false;
+       }
+
+     // Validate password strength
+ const strength = checkPasswordStrength(newPassword);
+  if (strength.errors.length > 0) {
+      e.preventDefault();
+        alert('Password does not meet requirements. Missing: ' + strength.errors.join(', '));
+         return false;
+       }
+
+    // Allow form to submit
+         return true;
+         });
+
+            // Profile form validation (optional - just for bio)
+         $('#profileInfoForm').on('submit', function () {
+    const bioLength = $('textarea[name="whoAmI"]').val().trim().length;
+      if (bioLength > 5000) {
+       alert('Bio is too long. Maximum 5000 characters.');
+    return false;
+           }
+     return true;
+       });
+        });
+
+        function checkPasswordStrength(password) {
+            const strength = {
+    errors: []
+            };
+
+    if (password.length < 12) {
+  strength.errors.push('At least 12 characters');
+        }
+     if (!/[a-z]/.test(password)) {
+       strength.errors.push('Lowercase letter');
+  }
+            if (!/[A-Z]/.test(password)) {
+       strength.errors.push('Uppercase letter');
+   }
+            if (!/[0-9]/.test(password)) {
+            strength.errors.push('Number');
+            }
+ 
+            // Check for special characters
+          var specialCharsRegex = /[!@@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?`~]/;
+   if (!specialCharsRegex.test(password)) {
+   strength.errors.push('Special character');
+            }
+
+            const strengthDiv = $('#passwordStrength');
+            if (strength.errors.length === 0) {
+                strengthDiv.html('<small class="text-success"><i class="fas fa-check"></i> Strong password!</small>');
+          } else if (password.length > 0) {
+   strengthDiv.html('<small class="text-danger"><i class="fas fa-times"></i> Missing: ' + strength.errors.join(', ') + '</small>');
+          } else {
+   strengthDiv.html('');
+    }
+
+return strength;
+        }
+  </script>
+}

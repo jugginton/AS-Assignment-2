@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>reCAPTCHA v3 Diagnostic Tool</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #1a73e8;
+            border-bottom: 3px solid #1a73e8;
+            padding-bottom: 10px;
+        }
+        .test-item {
+            margin: 20px 0;
+            padding: 15px;
+            border-left: 4px solid #ddd;
+            background: #f9f9f9;
+        }
+        .test-item.pass {
+            border-left-color: #28a745;
+            background: #e8f5e9;
+        }
+        .test-item.fail {
+            border-left-color: #dc3545;
+            background: #ffebee;
+        }
+        .test-item h3 {
+            margin-top: 0;
+        }
+        .status {
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .pass .status { color: #28a745; }
+        .fail .status { color: #dc3545; }
+        button {
+            background: #1a73e8;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #1557b0;
+        }
+        .info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        code {
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+        .instruction {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>?? reCAPTCHA v3 Diagnostic Tool</h1>
+        
+        <div class="instruction">
+            <h3>?? Instructions:</h3>
+            <ol>
+                <li>Enter your <strong>Site Key</strong> below</li>
+                <li>Click "Run Diagnostic"</li>
+                <li>See what's wrong with your setup</li>
+                <li>Follow the recommendations</li>
+            </ol>
+        </div>
+
+        <div class="info">
+            <strong>Current Site Key from appsettings.json:</strong><br>
+            <code id="currentKey">6LcJIzgsAAAAAKlc85iQdR0GyCHyngxWw6JAE810</code>
+        </div>
+
+        <div>
+            <label for="siteKey"><strong>Enter Your Site Key:</strong></label><br>
+            <input type="text" id="siteKey" 
+                   value="6LcJIzgsAAAAAKlc85iQdR0GyCHyngxWw6JAE810" 
+                   style="width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px; font-family: monospace;">
+        </div>
+
+        <button onclick="runDiagnostic()">? Run Diagnostic</button>
+        <button onclick="location.reload()">?? Reset</button>
+
+        <div id="results" style="margin-top: 30px;"></div>
+    </div>
+
+    <script src="https://www.google.com/recaptcha/api.js?render=explicit" async defer></script>
+    
+    <script>
+        function runDiagnostic() {
+            const siteKey = document.getElementById('siteKey').value.trim();
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<h2>?? Running Diagnostic...</h2>';
+
+            const tests = [];
+
+            // Test 1: Check Site Key Format
+            tests.push(checkSiteKeyFormat(siteKey));
+
+            // Test 2: Check Current Domain
+            tests.push(checkCurrentDomain());
+
+            // Test 3: Check if reCAPTCHA API Loaded
+            setTimeout(() => {
+                tests.push(checkApiLoaded());
+                
+                // Test 4: Try to Execute reCAPTCHA
+                setTimeout(() => {
+                    tests.push(tryExecuteRecaptcha(siteKey));
+                    displayResults(tests);
+                }, 1000);
+            }, 1000);
+        }
+
+        function checkSiteKeyFormat(siteKey) {
+            const isValid = /^6[Lc][a-zA-Z0-9_-]{38,}$/.test(siteKey);
+            return {
+                name: "Site Key Format",
+                pass: isValid,
+                message: isValid 
+                    ? "? Site key format looks valid" 
+                    : "? Site key format is invalid",
+                details: isValid 
+                    ? "The key starts with '6L' or '6c' and has proper length."
+                    : "The key should start with '6L' and be at least 40 characters.",
+                recommendation: isValid 
+                    ? "" 
+                    : "Copy the Site Key again from Google reCAPTCHA console."
+            };
+        }
+
+        function checkCurrentDomain() {
+            const hostname = window.location.hostname;
+            const port = window.location.port;
+            const protocol = window.location.protocol;
+            
+            const isLocalhost = hostname === 'localhost' || hostname === '127.0.0.1';
+            
+            return {
+                name: "Current Domain",
+                pass: isLocalhost,
+                message: isLocalhost 
+                    ? `? Running on ${hostname}` 
+                    : `? Running on ${hostname} (not localhost)`,
+                details: `Protocol: ${protocol}, Host: ${hostname}, Port: ${port}`,
+                recommendation: isLocalhost 
+                    ? `Make sure "${hostname}" is registered in Google reCAPTCHA console.`
+                    : `Your domain "${hostname}" must be registered in Google reCAPTCHA console.`
+            };
+        }
+
+        function checkApiLoaded() {
+            const isLoaded = typeof grecaptcha !== 'undefined';
+            return {
+                name: "reCAPTCHA API",
+                pass: isLoaded,
+                message: isLoaded 
+                    ? "? reCAPTCHA API loaded successfully" 
+                    : "? reCAPTCHA API failed to load",
+                details: isLoaded 
+                    ? "The grecaptcha object is available."
+                    : "The grecaptcha object is NOT available.",
+                recommendation: isLoaded 
+                    ? "" 
+                    : "Check your internet connection and firewall. The script tag should be: <script src='https://www.google.com/recaptcha/api.js'></script>"
+            };
+        }
+
+        function tryExecuteRecaptcha(siteKey) {
+            if (typeof grecaptcha === 'undefined') {
+                return {
+                    name: "Execute reCAPTCHA",
+                    pass: false,
+                    message: "? Cannot test - API not loaded",
+                    details: "reCAPTCHA API is not available.",
+                    recommendation: "Fix the API loading issue first."
+                };
+            }
+
+            try {
+                grecaptcha.ready(() => {
+                    grecaptcha.execute(siteKey, { action: 'diagnostic' })
+                        .then((token) => {
+                            console.log('? reCAPTCHA token received:', token.substring(0, 20) + '...');
+                        })
+                        .catch((error) => {
+                            console.error('? reCAPTCHA execution failed:', error);
+                        });
+                });
+
+                return {
+                    name: "Execute reCAPTCHA",
+                    pass: true,
+                    message: "? reCAPTCHA execution initiated (check console for result)",
+                    details: "Check the browser console (F12) for token or error.",
+                    recommendation: "Open browser console and look for reCAPTCHA messages."
+                };
+            } catch (error) {
+                return {
+                    name: "Execute reCAPTCHA",
+                    pass: false,
+                    message: "? Error executing reCAPTCHA: " + error.message,
+                    details: error.toString(),
+                    recommendation: "This usually means the Site Key is invalid or not registered for this domain."
+                };
+            }
+        }
+
+        function displayResults(tests) {
+            const resultsDiv = document.getElementById('results');
+            let html = '<h2>?? Diagnostic Results</h2>';
+
+            const allPassed = tests.filter(t => t.pass === true).length === tests.length;
+
+            if (allPassed) {
+                html += '<div class="test-item pass"><h3>?? All Tests Passed!</h3><p>Your reCAPTCHA setup looks good. If you still have issues, the problem might be with your backend configuration.</p></div>';
+            } else {
+                html += '<div class="test-item fail"><h3>? Issues Found!</h3><p>Please review the failed tests below and follow the recommendations.</p></div>';
+            }
+
+            tests.forEach(test => {
+                const className = test.pass ? 'pass' : 'fail';
+                html += `
+                    <div class="test-item ${className}">
+                        <h3>${test.name}</h3>
+                        <p class="status">${test.message}</p>
+                        <p><strong>Details:</strong> ${test.details}</p>
+                        ${test.recommendation ? `<p><strong>?? Recommendation:</strong> ${test.recommendation}</p>` : ''}
+                    </div>
+                `;
+            });
+
+            html += `
+                <div class="info">
+                    <h3>?? Useful Links:</h3>
+                    <ul>
+                        <li><a href="https://www.google.com/recaptcha/admin" target="_blank">Google reCAPTCHA Admin Console</a></li>
+                        <li><a href="https://developers.google.com/recaptcha/docs/v3" target="_blank">reCAPTCHA v3 Documentation</a></li>
+                    </ul>
+                </div>
+
+                <div class="instruction">
+                    <h3>?? Most Common Fixes:</h3>
+                    <ol>
+                        <li><strong>Domain not registered:</strong> Add "localhost" and "127.0.0.1" to your site in Google reCAPTCHA console</li>
+                        <li><strong>Wrong type:</strong> Make sure your site is "reCAPTCHA v3" (not v2)</li>
+                        <li><strong>Wrong keys:</strong> Copy keys again from Google console and update appsettings.json</li>
+                        <li><strong>Cache issue:</strong> Clear browser cache (Ctrl+Shift+Delete)</li>
+                    </ol>
+                </div>
+            `;
+
+            resultsDiv.innerHTML = html;
+        }
+    </script>
+</body>
+</html>

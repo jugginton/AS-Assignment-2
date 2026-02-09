@@ -1,0 +1,119 @@
+@{
+    ViewData["Title"] = "Login - Ace Job Agency";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card mt-5">
+            <div class="card-header bg-primary text-white">
+                <h4 class="card-title mb-0">
+                    <i class="fas fa-sign-in-alt"></i> Member Login
+                </h4>
+            </div>
+            <div class="card-body p-5">
+                <form asp-action="Login" asp-controller="Auth" method="post" id="loginForm">
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">
+                            <i class="fas fa-envelope"></i> Email Address
+                        </label>
+                        <input type="email" id="email" name="email" class="form-control" 
+                               placeholder="Enter your email" required 
+                               value="@ViewBag.Email" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock"></i> Password
+                        </label>
+                        <div class="input-group">
+                            <input type="password" id="password" name="password" class="form-control" 
+                                   placeholder="Enter your password" required />
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility()">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </button>
+                    </div>
+                </form>
+
+                <hr />
+
+                <div class="text-center">
+                    <p class="mb-2">Don't have an account? <a href="@Url.Action("Register", "Auth")">Register here</a></p>
+                    <p>
+                        <a href="@Url.Action("ForgotPassword", "Auth")">Forgot your password?</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-info mt-4">
+            <strong>Demo Account (for testing):</strong><br />
+            Email: demo@aceagency.com<br />
+            Password: Demo@12345
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://www.google.com/recaptcha/api.js?render=@ViewBag.RecaptchaSiteKey" async defer></script>
+    
+    <script>
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password');
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const loginForm = document.getElementById('loginForm');
+            const siteKey = '@ViewBag.RecaptchaSiteKey';
+            
+            console.log('reCAPTCHA Site Key:', siteKey);
+            
+            if (loginForm) {
+                loginForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    
+                    // Wait for grecaptcha to be ready
+                    grecaptcha.ready(function() {
+                        console.log('reCAPTCHA ready, executing...');
+                        
+                        // Get reCAPTCHA token for login action
+                        grecaptcha.execute(siteKey, { action: 'login' })
+                            .then(function (token) {
+                                console.log('reCAPTCHA token received:', token.substring(0, 20) + '...');
+                                
+                                // Remove any existing token inputs
+                                const existingTokens = loginForm.querySelectorAll('input[name="token"]');
+                                existingTokens.forEach(t => t.remove());
+                                
+                                // Add token to form
+                                const input = document.createElement('input');
+                                input.type = 'hidden';
+                                input.name = 'token';
+                                input.value = token;
+                                loginForm.appendChild(input);
+                                
+                                // Submit the form
+                                loginForm.submit();
+                            })
+                            .catch(function (error) {
+                                console.error('reCAPTCHA error:', error);
+                                alert('reCAPTCHA verification failed. Please try again.');
+                            });
+                    });
+                });
+            }
+        });
+    </script>
+}

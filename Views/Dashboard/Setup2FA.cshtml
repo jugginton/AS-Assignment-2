@@ -1,0 +1,168 @@
+@{
+    ViewData["Title"] = "Setup Two-Factor Authentication - Ace Job Agency";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-shield-alt"></i> Setup Two-Factor Authentication
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <strong>What is 2FA?</strong><br />
+                    Two-Factor Authentication adds an extra layer of security to your account. 
+                    You'll need both your password and a verification code from your phone to login.
+                </div>
+
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+
+                <h6 class="mb-3">Step 1: Install Authenticator App</h6>
+                <p>Download and install an authenticator app on your smartphone:</p>
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6><i class="fab fa-google"></i> Google Authenticator</h6>
+                                <p class="small text-muted mb-2">For iOS and Android</p>
+                                <a href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2" target="_blank" class="btn btn-sm btn-outline-primary me-2">
+                                    <i class="fab fa-google-play"></i> Android
+                                </a>
+                                <a href="https://apps.apple.com/app/google-authenticator/id388497605" target="_blank" class="btn btn-sm btn-outline-primary">
+                                    <i class="fab fa-app-store-ios"></i> iOS
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6><i class="fas fa-mobile-alt"></i> Microsoft Authenticator</h6>
+                                <p class="small text-muted mb-2">For iOS and Android</p>
+                                <a href="https://play.google.com/store/apps/details?id=com.azure.authenticator" target="_blank" class="btn btn-sm btn-outline-primary me-2">
+                                    <i class="fab fa-google-play"></i> Android
+                                </a>
+                                <a href="https://apps.apple.com/app/microsoft-authenticator/id983156458" target="_blank" class="btn btn-sm btn-outline-primary">
+                                    <i class="fab fa-app-store-ios"></i> iOS
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h6 class="mb-3">Step 2: Scan QR Code</h6>
+                <p>Open your authenticator app and scan this QR code:</p>
+                
+                <div class="text-center mb-4">
+                    <div class="card bg-white d-inline-block p-4 shadow-sm">
+                        <div id="qrCodeContainer">
+                            <img src="https://chart.googleapis.com/chart?chs=200x200&cht=qr&chl=@Uri.EscapeDataString(ViewBag.QrCodeUri)&choe=UTF-8" 
+                                 alt="QR Code for 2FA Setup"
+                                 class="img-fluid"
+                                 style="max-width: 200px; max-height: 200px;"
+                                 onerror="this.onerror=null; this.src='https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=@Uri.EscapeDataString(ViewBag.QrCodeUri)'" />
+                        </div>
+                        <p class="text-muted small mt-2 mb-0">Scan with your authenticator app</p>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning">
+                    <strong><i class="fas fa-info-circle"></i> Can't scan the QR code?</strong><br />
+                    No problem! Enter this secret key manually in your authenticator app:<br />
+                    <div class="mt-2 p-2 bg-white rounded border">
+                        <code class="fs-5 text-primary" style="letter-spacing: 2px; font-weight: bold;">@ViewBag.Secret</code>
+                    </div>
+                    <small class="text-muted d-block mt-2">
+                        <strong>Setup Instructions:</strong><br />
+                        1. Open your authenticator app<br />
+                        2. Tap "+" or "Add Account"<br />
+                        3. Choose "Enter a setup key"<br />
+                        4. Account name: Ace Job Agency<br />
+                        5. Your email: @ViewBag.Email<br />
+                        6. Key: Copy the code above<br />
+                        7. Type of key: Time-based
+                    </small>
+                </div>
+
+                <hr />
+
+                <h6 class="mb-3">Step 3: Enter Verification Code</h6>
+                <p>Enter the 6-digit code from your authenticator app to complete setup:</p>
+
+                <form method="post" asp-action="Enable2FA" asp-controller="Dashboard" id="enable2FAForm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="secret" value="@ViewBag.Secret" />
+
+                    <div class="mb-3">
+                        <label for="code" class="form-label">Verification Code</label>
+                        <input type="text" 
+                               id="code" 
+                               name="code" 
+                               class="form-control form-control-lg text-center" 
+                               placeholder="000000" 
+                               maxlength="6" 
+                               pattern="[0-9]{6}"
+                               autocomplete="off"
+                               required />
+                        <div class="form-text">Enter the 6-digit code from your authenticator app</div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> <strong>Important:</strong> 
+                        Save your backup codes after enabling 2FA. You'll need them if you lose access to your authenticator app.
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-check"></i> Verify and Enable 2FA
+                        </button>
+                        <a href="@Url.Action("Profile", "Dashboard")" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const codeInput = document.getElementById('code');
+            
+            // Auto-format as user types
+            codeInput.addEventListener('input', function (e) {
+                // Remove non-digits
+                this.value = this.value.replace(/\D/g, '');
+                
+                // Limit to 6 digits
+                if (this.value.length > 6) {
+                    this.value = this.value.slice(0, 6);
+                }
+            });
+
+            // Auto-submit when 6 digits entered
+            codeInput.addEventListener('input', function () {
+                if (this.value.length === 6) {
+                    // Validate it's all numbers
+                    if (/^\d{6}$/.test(this.value)) {
+                        // Optional: Auto-submit after a short delay
+                        // setTimeout(() => document.getElementById('enable2FAForm').submit(), 500);
+                    }
+                }
+            });
+
+            // Focus on code input
+            codeInput.focus();
+        });
+    </script>
+}

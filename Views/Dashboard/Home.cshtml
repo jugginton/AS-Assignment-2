@@ -1,0 +1,143 @@
+@{
+    ViewData["Title"] = "Dashboard - Ace Job Agency";
+}
+
+<div class="container mt-4">
+    @if (TempData["SecurityWarning"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <h5 class="alert-heading">
+                <i class="fas fa-exclamation-triangle"></i> Multiple Login Detected!
+            </h5>
+            <p>@TempData["SecurityWarning"]</p>
+            <hr>
+            <p class="mb-0">
+                <a href="@Url.Action("ActiveSessions", "Dashboard")" class="btn btn-sm btn-warning">
+                    <i class="fas fa-laptop"></i> View Active Sessions
+                </a>
+                <a href="@Url.Action("ChangePassword", "Dashboard")" class="btn btn-sm btn-danger">
+                    <i class="fas fa-key"></i> Change Password
+                </a>
+            </p>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-success">
+                        <h5>Welcome!</h5>
+                        <p>You have successfully logged in to the Ace Job Agency Member Portal.</p>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">
+                                        <i class="fas fa-user-circle text-primary"></i> Profile
+                                    </h6>
+                                    <p>Manage your profile information and personal details.</p>
+                                    <a href="@Url.Action("Profile", "Dashboard")" class="btn btn-sm btn-primary">
+                                        Go to Profile
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">
+                                        <i class="fas fa-lock text-primary"></i> Security
+                                    </h6>
+                                    <p>Change password, enable 2FA, and manage sessions.</p>
+                                    <a href="@Url.Action("Profile", "Dashboard")" class="btn btn-sm btn-primary">
+                                        Go to Security
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">
+                                        <i class="fas fa-file-alt text-primary"></i> Resume
+                                    </h6>
+                                    <p>View and update your resume.</p>
+                                    <a href="@Url.Action("ViewResume", "Dashboard")" class="btn btn-sm btn-primary" target="_blank">
+                                        <i class="fas fa-eye"></i> View Resume
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">
+                                        <i class="fas fa-history text-primary"></i> Audit Log
+                                    </h6>
+                                    <p>View your account activity and login history.</p>
+                                    <a href="@Url.Action("AuditLog", "Dashboard")" class="btn btn-sm btn-primary">
+                                        View Audit Log
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-bell"></i> Session Info
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <p class="text-muted mb-1">Session Token:</p>
+                        <code style="font-size: 0.8rem;">@ViewBag.SessionToken</code>
+                    </div>
+                    <hr />
+                    <div class="mb-3">
+                        <p class="text-muted mb-1">User ID:</p>
+                        <strong>@ViewBag.UserId</strong>
+                    </div>
+                    <hr />
+                    <div class="alert alert-warning">
+                        <strong>Note:</strong> Your session will expire in 30 minutes of inactivity.
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-shield-alt"></i> Security Tips
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check text-success"></i> Enable 2FA</li>
+                        <li><i class="fas fa-check text-success"></i> Change password regularly</li>
+                        <li><i class="fas fa-check text-success"></i> Review login history</li>
+                        <li><i class="fas fa-check text-success"></i> Logout from other devices</li>
+                        <li><i class="fas fa-check text-success"></i> Never share credentials</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
